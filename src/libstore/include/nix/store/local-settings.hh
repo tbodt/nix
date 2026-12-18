@@ -708,12 +708,18 @@ public:
           ```
 
           The program must execute `builder`:
-          * With the arguments listed in `args`
-          * With only the environment variables in `env`
-          * With `tmpDirInSandbox` as the current directory, and `tmpDir` appearing at the path `tmpDirInSandbox`
-          * In a filesystem with all store paths listed in `inputPaths` available
-          * With the environment otherwise conforming the [expected builder process environment](@docroot@/store/building.html#environment-of-the-builder-process)
-          and make the `outputs` available
+
+          * With the arguments listed in `args`,
+          * With only the environment variables in `env`,
+          * With `tmpDirInSandbox` as the current directory, and `tmpDir` appearing at the path `tmpDirInSandbox`,
+          * In a filesystem with all store paths listed in `inputPaths` available,
+          * With the environment otherwise conforming the [expected builder process environment](@docroot@/store/building.html#environment-of-the-builder-process).
+
+          Any files created by the builder at the paths listed in `outputs` must then be present in the real Nix store.
+
+          Output to stdout/stderr (the same pty) is interpreted as logging from build environment initalization, until a line starting with either `"\1"` or `"\2"`.
+          If a line starting with `"\1"` is outputted, it is reported as a fatal error in the build environment setup and the build is aborted.
+          A line starting with `"\2"` should be outputted just before spawning the builder, since the remainder of the output is interpreted as the builder output.
         )",
         {},   // aliases
         true, // document default
