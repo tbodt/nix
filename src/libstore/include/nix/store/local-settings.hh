@@ -668,7 +668,10 @@ public:
           [ {"systems": ["aarch64-linux"], "program": "/path/to/helper", "args": ["bla"]} ]
           ```
 
-          Whenever Nix needs to build a derivation for a system contained in *systems*, it will invoke *program* with the command line arguments *args*, and an additional argument containing the path of a JSON document that describes the build environment.
+          Whenever Nix needs to build a derivation for a system contained in *systems*,
+          it will invoke *program*, as the Nix build user, in the build's temporary directory,
+          with the command line arguments *args*,
+          and an additional argument containing the path of a JSON document that describes the build environment.
           The JSON document looks like this:
 
           ```json
@@ -703,6 +706,14 @@ public:
             "version": 1
           }
           ```
+
+          The program must execute `builder`:
+          * With the arguments listed in `args`
+          * With only the environment variables in `env`
+          * With `tmpDirInSandbox` as the current directory, and `tmpDir` appearing at the path `tmpDirInSandbox`
+          * In a filesystem with all store paths listed in `inputPaths` available
+          * With the environment otherwise conforming the [expected builder process environment](@docroot@/store/building.html#environment-of-the-builder-process)
+          and make the `outputs` available
         )",
         {},   // aliases
         true, // document default
